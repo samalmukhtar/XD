@@ -1,0 +1,1198 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>برنامج حساب القاسم المشترك وتحليل الجمل</title>
+    <style>
+        :root {
+            --primary-color: #2E8B57;
+            --secondary-color: #3CB371;
+            --accent-color: #228B22;
+            --text-color: #F5F5F5;
+            --background-color: #1A3C27;
+            --box-color: #2D5A3D;
+            --red-circle: #FF6B6B;
+            --table-header: #3A6B4A;
+            --table-row: #2D5A3D;
+            --table-alt-row: #355E45;
+            --gold-color: #D4AF37;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+            background-image: linear-gradient(to bottom, var(--background-color), #0F2618);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            border-radius: 15px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" opacity="0.1"><path d="M50,5 L60,40 L95,40 L65,60 L75,95 L50,75 L25,95 L35,60 L5,40 L40,40 Z" fill="white"/></svg>');
+            background-size: 80px 80px;
+        }
+
+        h1, h2, h3, h4 {
+            color: var(--text-color);
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        .control-panel {
+            background-color: var(--box-color);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .color-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .color-picker {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 1100px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .box {
+            background-color: var(--box-color);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            min-height: 200px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        .box-number {
+            position: absolute;
+            bottom: 5px;
+            left: 5px;
+            background-color: var(--red-circle);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        input, button, textarea, select {
+            padding: 10px 15px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            background-color: #4A7C59;
+            color: var(--text-color);
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        input, textarea, select {
+            width: calc(100% - 20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            box-shadow: 0 0 5px var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        button {
+            background-color: var(--primary-color);
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        button:hover {
+            background-color: var(--accent-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        th, td {
+            border: 1px solid var(--secondary-color);
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background-color: var(--table-header);
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background-color: var(--table-alt-row);
+        }
+
+        tr:nth-child(odd) {
+            background-color: var(--table-row);
+        }
+
+        .gematria-result {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            gap: 10px;
+        }
+
+        .gematria-box {
+            text-align: center;
+            padding: 15px;
+            background-color: var(--primary-color);
+            border-radius: 8px;
+            width: 30%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .suleiman-seal {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .seal {
+            display: inline-block;
+            width: 150px;
+            height: 150px;
+            position: relative;
+            margin: 10px auto;
+        }
+
+        .star {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            background: radial-gradient(circle, gold, var(--gold-color));
+            box-shadow: 0 0 15px gold;
+        }
+
+        .seal-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 12px;
+            color: #000;
+            font-weight: bold;
+        }
+
+        .factorization {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .word-table {
+            width: 100%;
+            margin: 15px 0;
+        }
+
+        .word-cell {
+            padding: 10px;
+            text-align: center;
+            border: 1px solid var(--secondary-color);
+        }
+
+        .calculation-steps {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            direction: ltr;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .step {
+            margin: 8px 0;
+            padding: 5px;
+        }
+
+        .gcd-table {
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .gcd-table td {
+            padding: 8px;
+        }
+
+        .letters-table {
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .highlight {
+            background-color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .reset-btn {
+            background-color: #8B0000;
+        }
+
+        .reset-btn:hover {
+            background-color: #A52A2A;
+        }
+
+        .zodiac-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .zodiac-box {
+            flex: 1;
+            min-width: 200px;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .angel-info {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+        }
+
+        .angel-box {
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            text-align: center;
+            width: 45%;
+        }
+
+        .math-operations {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+
+        .operation-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .operation-btn {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .result-box {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .word-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .word-input {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .word-input label {
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .special-btn {
+            background: linear-gradient(to right, var(--primary-color), var(--gold-color));
+            color: #000;
+        }
+
+        .special-btn:hover {
+            background: linear-gradient(to right, var(--accent-color), gold);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background-color: var(--box-color);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>برنامج حساب القاسم المشترك وتحليل الجمل</h1>
+            <p>بسم الله الرحمن الرحيم، توكلنا على الله تعالى</p>
+        </header>
+
+        <div class="control-panel">
+            <div class="color-controls">
+                <div class="color-picker">
+                    <label for="primary-color">اللون الأساسي:</label>
+                    <input type="color" id="primary-color" value="#2E8B57">
+                </div>
+                <div class="color-picker">
+                    <label for="background-color">لون الخلفية:</label>
+                    <input type="color" id="background-color" value="#1A3C27">
+                </div>
+                <div class="color-picker">
+                    <label for="box-color">لون المربعات:</label>
+                    <input type="color" id="box-color" value="#2D5A3D">
+                </div>
+            </div>
+            <button id="apply-colors">تطبيق الألوان</button>
+        </div>
+
+        <div class="main-content">
+            <div class="left-column">
+                <div class="box">
+                    <h2>إدخال الكلمات وتحليل الجمل</h2>
+                    <div class="word-inputs">
+                        <div class="word-input">
+                            <label for="word1">الكلمة 1:</label>
+                            <input type="text" id="word1" placeholder="أدخل الكلمة الأولى">
+                        </div>
+                        <div class="word-input">
+                            <label for="word2">الكلمة 2:</label>
+                            <input type="text" id="word2" placeholder="أدخل الكلمة الثانية">
+                        </div>
+                        <div class="word-input">
+                            <label for="word3">الكلمة 3:</label>
+                            <input type="text" id="word3" placeholder="أدخل الكلمة الثالثة">
+                        </div>
+                        <div class="word-input">
+                            <label for="word4">الكلمة 4:</label>
+                            <input type="text" id="word4" placeholder="أدخل الكلمة الرابعة">
+                        </div>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button id="calculate-words-gematria">حساب جمل الكلمات</button>
+                        <button id="show-analysis">عرض جدول التحليل المشترك</button>
+                        <button id="show-numbers-only">إظهار أرقام الكلمات فقط</button>
+                        <button id="reset-words" class="reset-btn">إعادة تعيين</button>
+                    </div>
+                    
+                    <div id="words-gematria-result"></div>
+                    <div id="words-analysis-result" class="hidden"></div>
+                    <div id="words-numbers-only" class="hidden"></div>
+                    <div class="box-number">1</div>
+                </div>
+
+                <div class="box">
+                    <h2>حساب القاسم المشترك الأكبر (GCD)</h2>
+                    <input type="number" id="num1" placeholder="أدخل الرقم الأول">
+                    <input type="number" id="num2" placeholder="أدخل الرقم الثاني">
+                    
+                    <div class="button-group">
+                        <button id="calculate-gcd">احسب القاسم المشترك الأكبر</button>
+                        <button id="reset-gcd" class="reset-btn">إعادة تعيين</button>
+                    </div>
+                    
+                    <div id="gcd-result"></div>
+                    <div class="factorization" id="factorization1"></div>
+                    <div class="box-number">2</div>
+                </div>
+
+                <div class="box">
+                    <h2>حساب المضاعف المشترك الأصغر (LCM)</h2>
+                    <input type="number" id="num3" placeholder="أدخل الرقم الأول">
+                    <input type="number" id="num4" placeholder="أدخل الرقم الثاني">
+                    
+                    <div class="button-group">
+                        <button id="calculate-lcm">احسب المضاعف المشترك الأصغر</button>
+                        <button id="reset-lcm" class="reset-btn">إعادة تعيين</button>
+                    </div>
+                    
+                    <div id="lcm-result"></div>
+                    <div class="factorization" id="factorization2"></div>
+                    <div class="box-number">3</div>
+                </div>
+            </div>
+
+            <div class="right-column">
+                <div class="box">
+                    <h2>تحليل العوامل الأولية والارتباطات</h2>
+                    <input type="number" id="prime-number" placeholder="أدخل الرقم للتحليل">
+                    
+                    <div class="button-group">
+                        <button id="factorize">حلل إلى عوامل أولية</button>
+                        <button id="show-zodiac">إظهار الأبراج والملائكة</button>
+                        <button id="reset-prime" class="reset-btn">إعادة تعيين</button>
+                    </div>
+                    
+                    <div id="prime-result"></div>
+                    <div id="zodiac-result" class="hidden"></div>
+                    <div class="box-number">4</div>
+                </div>
+
+                <div class="box">
+                    <h2>العمليات الرياضية المتقدمة</h2>
+                    <input type="number" id="math-num1" placeholder="الرقم الأول">
+                    <input type="number" id="math-num2" placeholder="الرقم الثاني">
+                    
+                    <div class="operation-buttons">
+                        <button class="operation-btn" data-operation="add">الجمع (+)</button>
+                        <button class="operation-btn" data-operation="subtract">الطرح (-)</button>
+                        <button class="operation-btn" data-operation="multiply">الضرب (×)</button>
+                        <button class="operation-btn" data-operation="divide">القسمة (÷)</button>
+                        <button class="operation-btn" data-operation="power">الأُس (^)</button>
+                        <button class="operation-btn" data-operation="mod">الباقي (%)</button>
+                    </div>
+                    
+                    <div class="result-box" id="math-result"></div>
+                    <div class="box-number">5</div>
+                </div>
+
+                <div class="box">
+                    <h2>تحليل النص الكامل</h2>
+                    <textarea id="gematria-text" placeholder="أدخل النص الكامل هنا" rows="4"></textarea>
+                    
+                    <div class="button-group">
+                        <button id="calculate-gematria">احسب قيمة الجمل</button>
+                        <button id="show-detailed-analysis">عرض التحليل التفصيلي</button>
+                        <button id="reset-gematria" class="reset-btn">إعادة تعيين</button>
+                    </div>
+                    
+                    <div class="gematria-result">
+                        <div class="gematria-box">
+                            <h3>الكبير</h3>
+                            <div id="gematria-large"></div>
+                        </div>
+                        <div class="gematria-box">
+                            <h3>الوسط</h3>
+                            <div id="gematria-medium"></div>
+                        </div>
+                        <div class="gematria-box">
+                            <h3>الصغير</h3>
+                            <div id="gematria-small"></div>
+                        </div>
+                    </div>
+                    
+                    <div id="detailed-analysis" class="hidden"></div>
+                    <div class="box-number">6</div>
+                </div>
+
+                <div class="suleiman-seal">
+                    <h3>خاتم سليمان</h3>
+                    <div class="seal">
+                        <div class="star"></div>
+                        <div class="seal-text">بسم الله الرحمن الرحيم</div>
+                    </div>
+                    <p>الملاك العلوي والسفلي في خاتم سليمان</p>
+                    <button id="seal-info" class="special-btn">معلومات الخاتم</button>
+                    <div id="seal-details" class="hidden">
+                        <p>خاتم سليمان يمثل الاتصال بين العالم العلوي والعالم السفلي، ويتضمن أسرار الحكمة والعلم.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>تم التطوير بعون الله تعالى - برنامج حساب القاسم المشترك وتحليل الجمل © 2023</p>
+        </div>
+    </div>
+
+    <script>
+        // تطبيق تغيير الألوان
+        document.getElementById('apply-colors').addEventListener('click', function() {
+            const root = document.documentElement;
+            root.style.setProperty('--primary-color', document.getElementById('primary-color').value);
+            root.style.setProperty('--background-color', document.getElementById('background-color').value);
+            root.style.setProperty('--box-color', document.getElementById('box-color').value);
+        });
+
+        // إظهار/إخفاء معلومات الخاتم
+        document.getElementById('seal-info').addEventListener('click', function() {
+            const details = document.getElementById('seal-details');
+            details.classList.toggle('hidden');
+        });
+
+        // إعادة تعيين الحقول
+        document.getElementById('reset-gcd').addEventListener('click', function() {
+            document.getElementById('num1').value = '';
+            document.getElementById('num2').value = '';
+            document.getElementById('gcd-result').innerHTML = '';
+            document.getElementById('factorization1').innerHTML = '';
+        });
+
+        document.getElementById('reset-lcm').addEventListener('click', function() {
+            document.getElementById('num3').value = '';
+            document.getElementById('num4').value = '';
+            document.getElementById('lcm-result').innerHTML = '';
+            document.getElementById('factorization2').innerHTML = '';
+        });
+
+        document.getElementById('reset-prime').addEventListener('click', function() {
+            document.getElementById('prime-number').value = '';
+            document.getElementById('prime-result').innerHTML = '';
+            document.getElementById('zodiac-result').classList.add('hidden');
+        });
+
+        document.getElementById('reset-gematria').addEventListener('click', function() {
+            document.getElementById('gematria-text').value = '';
+            document.getElementById('gematria-large').textContent = '';
+            document.getElementById('gematria-medium').textContent = '';
+            document.getElementById('gematria-small').textContent = '';
+            document.getElementById('detailed-analysis').classList.add('hidden');
+            document.getElementById('detailed-analysis').innerHTML = '';
+        });
+
+        document.getElementById('reset-words').addEventListener('click', function() {
+            document.getElementById('word1').value = '';
+            document.getElementById('word2').value = '';
+            document.getElementById('word3').value = '';
+            document.getElementById('word4').value = '';
+            document.getElementById('words-gematria-result').innerHTML = '';
+            document.getElementById('words-analysis-result').classList.add('hidden');
+            document.getElementById('words-numbers-only').classList.add('hidden');
+        });
+
+        // حساب القاسم المشترك الأكبر
+        document.getElementById('calculate-gcd').addEventListener('click', function() {
+            const num1 = parseInt(document.getElementById('num1').value);
+            const num2 = parseInt(document.getElementById('num2').value);
+            
+            if (isNaN(num1) || isNaN(num2)) {
+                alert('يرجى إدخال رقمين صحيحين');
+                return;
+            }
+            
+            const result = calculateGCD(num1, num2);
+            const steps = calculateGCDSteps(num1, num2);
+            
+            document.getElementById('gcd-result').innerHTML = `
+                <h3>القاسم المشترك الأكبر لـ ${num1} و ${num2} هو: ${result}</h3>
+                <div class="calculation-steps">
+                    <h4>خطوات الحساب:</h4>
+                    ${steps}
+                </div>
+            `;
+            
+            // تحليل العوامل الأولية
+            document.getElementById('factorization1').innerHTML = 
+                `<h4>تحليل العوامل الأولية:</h4>
+                 <p>${num1} = ${primeFactorization(num1).join(' × ')}</p>
+                 <p>${num2} = ${primeFactorization(num2).join(' × ')}</p>`;
+        });
+
+        // حساب المضاعف المشترك الأصغر
+        document.getElementById('calculate-lcm').addEventListener('click', function() {
+            const num1 = parseInt(document.getElementById('num3').value);
+            const num2 = parseInt(document.getElementById('num4').value);
+            
+            if (isNaN(num1) || isNaN(num2)) {
+                alert('يرجى إدخال رقمين صحيحين');
+                return;
+            }
+            
+            const result = calculateLCM(num1, num2);
+            const gcd = calculateGCD(num1, num2);
+            
+            document.getElementById('lcm-result').innerHTML = `
+                <h3>المضاعف المشترك الأصغر لـ ${num1} و ${num2} هو: ${result}</h3>
+                <div class="calculation-steps">
+                    <h4>خطوات الحساب:</h4>
+                    <p>باستخدام العلاقة: LCM(a, b) = (a × b) / GCD(a, b)</p>
+                    <p>LCM(${num1}, ${num2}) = (${num1} × ${num2}) / ${gcd} = ${num1 * num2} / ${gcd} = ${result}</p>
+                </div>
+            `;
+            
+            // تحليل العوامل الأولية
+            document.getElementById('factorization2').innerHTML = 
+                `<h4>تحليل العوامل الأولية:</h4>
+                 <p>${num1} = ${primeFactorization(num1).join(' × ')}</p>
+                 <p>${num2} = ${primeFactorization(num2).join(' × ')}</p>`;
+        });
+
+        // تحليل العوامل الأولية
+        document.getElementById('factorize').addEventListener('click', function() {
+            const num = parseInt(document.getElementById('prime-number').value);
+            
+            if (isNaN(num)) {
+                alert('يرجى إدخال رقم صحيح');
+                return;
+            }
+            
+            const factors = primeFactorization(num);
+            const steps = primeFactorizationSteps(num);
+            
+            document.getElementById('prime-result').innerHTML = `
+                <h3>العوامل الأولية لـ ${num} هي: ${factors.join(' × ')}</h3>
+                <div class="calculation-steps">
+                    <h4>خطوات التحليل:</h4>
+                    ${steps}
+                </div>
+            `;
+        });
+
+        // إظهار الأبراج والملائكة
+        document.getElementById('show-zodiac').addEventListener('click', function() {
+            const num = parseInt(document.getElementById('prime-number').value);
+            
+            if (isNaN(num)) {
+                alert('يرجى إدخال رقم صحيح أولاً');
+                return;
+            }
+            
+            const zodiacInfo = getZodiacInfo(num);
+            const angelInfo = getAngelInfo(num);
+            
+            document.getElementById('zodiac-result').innerHTML = `
+                <div class="zodiac-info">
+                    <div class="zodiac-box">
+                        <h3>البرج المرتبط</h3>
+                        <p>${zodiacInfo.zodiac}</p>
+                        <p>${zodiacInfo.element}</p>
+                    </div>
+                    <div class="zodiac-box">
+                        <h3>الصفات</h3>
+                        <p>${zodiacInfo.traits}</p>
+                    </div>
+                </div>
+                <div class="angel-info">
+                    <div class="angel-box">
+                        <h3>الملاك العلوي</h3>
+                        <p>${angelInfo.upper}</p>
+                    </div>
+                    <div class="angel-box">
+                        <h3>الملاك السفلي</h3>
+                        <p>${angelInfo.lower}</p>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('zodiac-result').classList.remove('hidden');
+        });
+
+        // حساب الجمل للنص الكامل
+        document.getElementById('calculate-gematria').addEventListener('click', function() {
+            const text = document.getElementById('gematria-text').value;
+            
+            if (!text) {
+                alert('يرجى إدخال نص');
+                return;
+            }
+            
+            const large = calculateGematria(text, 'large');
+            const medium = calculateGematria(text, 'medium');
+            const small = calculateGematria(text, 'small');
+            
+            document.getElementById('gematria-large').textContent = large;
+            document.getElementById('gematria-medium').textContent = medium;
+            document.getElementById('gematria-small').textContent = small;
+        });
+
+        // عرض التحليل التفصيلي للنص
+        document.getElementById('show-detailed-analysis').addEventListener('click', function() {
+            const text = document.getElementById('gematria-text').value;
+            
+            if (!text) {
+                alert('يرجى إدخال نص أولاً');
+                return;
+            }
+            
+            createDetailedGematriaAnalysis(text);
+            document.getElementById('detailed-analysis').classList.remove('hidden');
+        });
+
+        // حساب جمل الكلمات المدخلة
+        document.getElementById('calculate-words-gematria').addEventListener('click', function() {
+            const words = [
+                document.getElementById('word1').value,
+                document.getElementById('word2').value,
+                document.getElementById('word3').value,
+                document.getElementById('word4').value
+            ].filter(word => word.trim() !== '');
+            
+            if (words.length === 0) {
+                alert('يرجى إدخال كلمة واحدة على الأقل');
+                return;
+            }
+            
+            let resultHTML = '<h3>قيم الجمل للكلمات:</h3><table><tr><th>الكلمة</th><th>الجمل الكبير</th><th>الجمل الوسط</th><th>الجمل الصغير</th></tr>';
+            
+            words.forEach(word => {
+                const large = calculateGematria(word, 'large');
+                const medium = calculateGematria(word, 'medium');
+                const small = calculateGematria(word, 'small');
+                
+                resultHTML += `<tr><td>${word}</td><td>${large}</td><td>${medium}</td><td>${small}</td></tr>`;
+            });
+            
+            resultHTML += '</table>';
+            document.getElementById('words-gematria-result').innerHTML = resultHTML;
+        });
+
+        // عرض جدول التحليل المشترك
+        document.getElementById('show-analysis').addEventListener('click', function() {
+            const words = [
+                document.getElementById('word1').value,
+                document.getElementById('word2').value,
+                document.getElementById('word3').value,
+                document.getElementById('word4').value
+            ].filter(word => word.trim() !== '');
+            
+            if (words.length === 0) {
+                alert('يرجى إدخال كلمة واحدة على الأقل');
+                return;
+            }
+            
+            const values = words.map(word => calculateGematria(word, 'large'));
+            const gcd = values.reduce((a, b) => calculateGCD(a, b));
+            const lcm = values.reduce((a, b) => calculateLCM(a, b));
+            
+            let analysisHTML = '<h3>التحليل المشترك للكلمات:</h3>';
+            analysisHTML += `<p>القاسم المشترك الأكبر للقيم: ${gcd}</p>`;
+            analysisHTML += `<p>المضاعف المشترك الأصغر للقيم: ${lcm}</p>`;
+            
+            analysisHTML += '<table><tr><th>الكلمة</th><th>قيمة الجمل</th><th>العوامل الأولية</th></tr>';
+            
+            words.forEach((word, index) => {
+                const value = values[index];
+                const factors = primeFactorization(value).join(' × ');
+                analysisHTML += `<tr><td>${word}</td><td>${value}</td><td>${factors}</td></tr>`;
+            });
+            
+            analysisHTML += '</table>';
+            
+            document.getElementById('words-analysis-result').innerHTML = analysisHTML;
+            document.getElementById('words-analysis-result').classList.remove('hidden');
+            document.getElementById('words-numbers-only').classList.add('hidden');
+        });
+
+        // إظهار أرقام الكلمات فقط
+        document.getElementById('show-numbers-only').addEventListener('click', function() {
+            const words = [
+                document.getElementById('word1').value,
+                document.getElementById('word2').value,
+                document.getElementById('word3').value,
+                document.getElementById('word4').value
+            ].filter(word => word.trim() !== '');
+            
+            if (words.length === 0) {
+                alert('يرجى إدخال كلمة واحدة على الأقل');
+                return;
+            }
+            
+            const values = words.map(word => calculateGematria(word, 'large'));
+            
+            let numbersHTML = '<h3>أرقام الكلمات وارتباطاتها:</h3>';
+            
+            words.forEach((word, index) => {
+                const value = values[index];
+                const zodiacInfo = getZodiacInfo(value);
+                const angelInfo = getAngelInfo(value);
+                const godName = getGodName(value);
+                
+                numbersHTML += `
+                    <div class="zodiac-box">
+                        <h4>${word} - ${value}</h4>
+                        <p><strong>البرج:</strong> ${zodiacInfo.zodiac}</p>
+                        <p><strong>اسم الله:</strong> ${godName}</p>
+                        <p><strong>الملاك العلوي:</strong> ${angelInfo.upper}</p>
+                        <p><strong>الملاك السفلي:</strong> ${angelInfo.lower}</p>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('words-numbers-only').innerHTML = numbersHTML;
+            document.getElementById('words-numbers-only').classList.remove('hidden');
+            document.getElementById('words-analysis-result').classList.add('hidden');
+        });
+
+        // العمليات الرياضية
+        document.querySelectorAll('.operation-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const num1 = parseFloat(document.getElementById('math-num1').value);
+                const num2 = parseFloat(document.getElementById('math-num2').value);
+                const operation = this.getAttribute('data-operation');
+                
+                if (isNaN(num1) || isNaN(num2)) {
+                    alert('يرجى إدخال رقمين صحيحين');
+                    return;
+                }
+                
+                let result;
+                let operationSymbol;
+                
+                switch(operation) {
+                    case 'add':
+                        result = num1 + num2;
+                        operationSymbol = '+';
+                        break;
+                    case 'subtract':
+                        result = num1 - num2;
+                        operationSymbol = '-';
+                        break;
+                    case 'multiply':
+                        result = num1 * num2;
+                        operationSymbol = '×';
+                        break;
+                    case 'divide':
+                        if (num2 === 0) {
+                            alert('لا يمكن القسمة على صفر');
+                            return;
+                        }
+                        result = num1 / num2;
+                        operationSymbol = '÷';
+                        break;
+                    case 'power':
+                        result = Math.pow(num1, num2);
+                        operationSymbol = '^';
+                        break;
+                    case 'mod':
+                        result = num1 % num2;
+                        operationSymbol = '%';
+                        break;
+                }
+                
+                document.getElementById('math-result').textContent = `${num1} ${operationSymbol} ${num2} = ${result}`;
+            });
+        });
+
+        // ========== الدوال المساعدة ==========
+
+        // دالة حساب القاسم المشترك الأكبر
+        function calculateGCD(a, b) {
+            if (b === 0) {
+                return a;
+            }
+            return calculateGCD(b, a % b);
+        }
+
+        // دالة حساب خطوات القاسم المشترك الأكبر
+        function calculateGCDSteps(a, b) {
+            let steps = `<p>نستخدم خوارزمية إقليدس:</p>`;
+            let currentA = a;
+            let currentB = b;
+            let stepCount = 1;
+            
+            steps += `<table class="gcd-table">`;
+            steps += `<tr><th>الخطوة</th><th>القسمة</th><th>الباقي</th></tr>`;
+            
+            while (currentB !== 0) {
+                const quotient = Math.floor(currentA / currentB);
+                const remainder = currentA % currentB;
+                
+                steps += `<tr><td>${stepCount}</td><td>${currentA} ÷ ${currentB} = ${quotient}</td><td>${remainder}</td></tr>`;
+                
+                currentA = currentB;
+                currentB = remainder;
+                stepCount++;
+            }
+            
+            steps += `</table>`;
+            steps += `<p>الباقي أصبح صفر، لذا القاسم المشترك الأكبر هو: ${currentA}</p>`;
+            
+            return steps;
+        }
+
+        // دالة حساب المضاعف المشترك الأصغر
+        function calculateLCM(a, b) {
+            return Math.abs(a * b) / calculateGCD(a, b);
+        }
+
+        // دالة تحليل العوامل الأولية
+        function primeFactorization(num) {
+            if (num < 2) return [num];
+            
+            const factors = [];
+            let divisor = 2;
+            let currentNum = num;
+            
+            while (currentNum >= 2) {
+                if (currentNum % divisor === 0) {
+                    factors.push(divisor);
+                    currentNum = currentNum / divisor;
+                } else {
+                    divisor++;
+                }
+            }
+            
+            return factors;
+        }
+
+        // دالة تحليل العوامل الأولية مع الخطوات
+        function primeFactorizationSteps(num) {
+            if (num < 2) return `<p>العدد ${num} هو عدد أولي</p>`;
+            
+            let steps = `<p>نقوم بقسمة العدد ${num} على الأعداد الأولية بالترتيب:</p>`;
+            let currentNum = num;
+            let divisor = 2;
+            let stepCount = 1;
+            
+            steps += `<table class="gcd-table">`;
+            steps += `<tr><th>الخطوة</th><th>القسمة</th><th>الناتج</th></tr>`;
+            
+            while (currentNum >= 2) {
+                if (currentNum % divisor === 0) {
+                    steps += `<tr><td>${stepCount}</td><td>${currentNum} ÷ ${divisor}</td><td>${currentNum / divisor}</td></tr>`;
+                    currentNum = currentNum / divisor;
+                    stepCount++;
+                } else {
+                    divisor++;
+                }
+            }
+            
+            steps += `</table>`;
+            
+            return steps;
+        }
+
+        // دالة حساب الجمل
+        function calculateGematria(text, type) {
+            // قيم الحروف في نظام حساب الجمل
+            const gematriaValues = {
+                'large': {
+                    'ا': 1, 'أ': 1, 'إ': 1, 'آ': 1, 'ب': 2, 'ج': 3, 'د': 4, 'ه': 5, 'ة': 5, 'و': 6, 'ؤ': 6, 'ز': 7, 'ح': 8, 'ط': 9,
+                    'ي': 10, 'ى': 10, 'ئ': 10, 'ك': 20, 'ل': 30, 'م': 40, 'ن': 50, 'س': 60, 'ع': 70, 'ف': 80, 'ص': 90,
+                    'ق': 100, 'ر': 200, 'ش': 300, 'ت': 400, 'ث': 500, 'خ': 600, 'ذ': 700, 'ض': 800, 'ظ': 900, 'غ': 1000
+                },
+                'medium': {
+                    'ا': 1, 'أ': 1, 'إ': 1, 'آ': 1, 'ب': 2, 'ج': 3, 'д': 4, 'ه': 5, 'ة': 5, 'و': 6, 'ؤ': 6, 'ز': 7, 'ح': 8, 'ط': 9,
+                    'ي': 10, 'ى': 10, 'ئ': 10, 'ك': 20, 'ل': 30, 'م': 40, 'ن': 50, 'س': 60, 'ع': 70, 'ف': 80, 'ص': 90,
+                    'ق': 100, 'ر': 200, 'ش': 300, 'ت': 400, 'ث': 500, 'خ': 600, 'ذ': 700, 'ض': 800, 'ظ': 900
+                },
+                'small': {
+                    'ا': 1, 'أ': 1, 'إ': 1, 'آ': 1, 'ب': 2, 'ج': 3, 'د': 4, 'ه': 5, 'ة': 5, 'و': 6, 'ؤ': 6, 'ز': 7, 'ح': 8, 'ط': 9,
+                    'ي': 10, 'ى': 10, 'ئ': 10, 'ك': 20, 'ل': 30, 'م': 40, 'ن': 50, 'س': 60, 'ع': 70, 'ف': 80, 'ص': 90,
+                    'ق': 100
+                }
+            };
+            
+            let total = 0;
+            const values = gematriaValues[type];
+            
+            for (let char of text) {
+                if (values[char]) {
+                    total += values[char];
+                }
+            }
+            
+            return total;
+        }
+
+        // إنشاء تحليل مفصل للجمل
+        function createDetailedGematriaAnalysis(text) {
+            const largeValues = calculateGematriaValues(text, 'large');
+            const mediumValues = calculateGematriaValues(text, 'medium');
+            const smallValues = calculateGematriaValues(text, 'small');
+            
+            let tableHTML = '<h4>تفصيل الحروف والقيم:</h4>';
+            tableHTML += '<table class="letters-table">';
+            tableHTML += '<tr><th>الحرف</th><th>قيمة الجمل (الكبير)</th><th>قيمة الجمل (الوسط)</th><th>قيمة الجمل (الصغير)</th></tr>';
+            
+            for (let i = 0; i < text.length; i++) {
+                const char = text[i];
+                if (char.trim() === '') continue;
+                
+                tableHTML += `
+                    <tr>
+                        <td>${char}</td>
+                        <td>${largeValues[i] || 0}</td>
+                        <td>${mediumValues[i] || 0}</td>
+                        <td>${smallValues[i] || 0}</td>
+                    </tr>
+                `;
+            }
+            
+            const totalLarge = largeValues.reduce((a, b) => a + b, 0);
+            const totalMedium = mediumValues.reduce((a, b) => a + b, 0);
+            const totalSmall = smallValues.reduce((a, b) => a + b, 0);
+            
+            tableHTML += `<tr class="highlight">
+                <td><strong>المجموع</strong></td>
+                <td><strong>${totalLarge}</strong></td>
+                <td><strong>${totalMedium}</strong></td>
+                <td><strong>${totalSmall}</strong></td>
+            </tr>`;
+            tableHTML += '</table>';
+            
+            // إضافة تحليل العوامل الأولية
+            tableHTML += `<div class="factorization">
+                <h4>تحليل العوامل الأولية للقيم:</h4>
+                <p>القيمة الكبيرة (${totalLarge}): ${primeFactorization(totalLarge).join(' × ')}</p>
+                <p>القيمة الوسطى (${totalMedium}): ${primeFactorization(totalMedium).join(' × ')}</p>
+                <p>القيمة الصغيرة (${totalSmall}): ${primeFactorization(totalSmall).join(' × ')}</p>
+            </div>`;
+            
+            document.getElementById('detailed-analysis').innerHTML = tableHTML;
+        }
+
+        // حساب قيم الجمل لكل حرف
+        function calculateGematriaValues(text, type) {
+            const gematriaValues = {
+                'large': {
+                    'ا': 1, 'أ': 1, 'إ': 1, 'آ': 1, 'ب': 2, 'ج': 3, 'د': 4, 'ه': 5, 'ة': 5, 'و': 6, 'ؤ': 6, 'ز': 7, 'ح': 8, 'ط': 9,
+                    'ي': 10, 'ى': 10, 'ئ': 10, 'ك': 20, 'ل': 30, 'م': 40, 'ن': 50, 'س': 60, 'ع': 70, 'ف': 80, 'ص': 90,
+                    'ق': 100, 'ر': 200, 'ش': 300, 'ت': 400, 'ث': 500, 'خ': 600, 'ذ': 700, 'ض': 800, 'ظ': 900, 'غ': 1000
+                },
+                'medium': {
+                    'ا': 1, 'أ': 1, 'إ': 1, 'آ': 1, 'ب': 2, 'ج': 3, 'د': 4, 'ه': 5, 'ة': 5, 'و': 6, 'ؤ': 6, 'ز': 7, 'ح': 8, 'ط': 9,
+                    'ي': 10, 'ى': 10, 'ئ': 10, 'ك': 20, 'ل': 30, 'م': 40, 'ن': 50, 'س': 60, 'ع': 70, 'ف': 80, 'ص': 90,
+                    'ق': 100, 'ر': 200, 'ش': 300, 'ت': 400, 'ث': 500, 'خ': 600, 'ذ': 700, 'ض': 800, 'ظ': 900
+                },
+                'small': {
+                    'ا': 1, 'أ': 1, 'إ': 1, 'آ': 1, 'ب': 2, 'ج': 3, 'د': 4, 'ه': 5, 'ة': 5, 'و': 6, 'ؤ': 6, 'ز': 7, 'ح': 8, 'ط': 9,
+                    'ي': 10, 'ى': 10, 'ئ': 10, 'ك': 20, 'ل': 30, 'م': 40, 'ن': 50, 'س': 60, 'ع': 70, 'ف': 80, 'ص': 90,
+                    'ق': 100
+                }
+            };
+            
+            const values = [];
+            const charValues = gematriaValues[type];
+            
+            for (let char of text) {
+                if (charValues[char]) {
+                    values.push(charValues[char]);
+                } else {
+                    values.push(0);
+                }
+            }
+            
+            return values;
+        }
+
+        // الحصول على معلومات البرج
+        function getZodiacInfo(num) {
+            const zodiacs = [
+                {zodiac: "الحمل", element: "ناري", traits: "قيادي، شجاع، متحمس"},
+                {zodiac: "الثور", element: "ترابي", traits: "عملي، صبور، مادي"},
+                {zodiac: "الجوزاء", element: "هوائي", traits: "اجتماعي، فضولي، متعدد المواهب"},
+                {zodiac: "السرطان", element: "مائي", traits: "عاطفي، حنون، حدسي"},
+                {zodiac: "الأسد", element: "ناري", traits: "كريم، مبدع، قيادي"},
+                {zodiac: "العذراء", element: "ترابي", traits: "منظم، دقيق، عملي"},
+                {zodiac: "الميزان", element: "هوائي", traits: "ديبلوماسي، اجتماعي، محب للجمال"},
+                {zodiac: "العقرب", element: "مائي", traits: "شغوف، قوي، غامض"},
+                {zodiac: "القوس", element: "ناري", traits: "متفائل، محب للمغامرة، فيلسوف"},
+                {zodiac: "الجدي", element: "ترابي", traits: "طموح، منضبط، مسؤول"},
+                {zodiac: "الدلو", element: "هوائي", traits: "مبتكر، إنساني، مستقبلي"},
+                {zodiac: "الحوت", element: "مائي", traits: "حساس، حدسي، فنان"}
+            ];
+            
+            return zodiacs[num % zodiacs.length];
+        }
+
+        // الحصول على معلومات الملاك
+        function getAngelInfo(num) {
+            const upperAngels = ["جبريل", "ميكائيل", "عزرائيل", "إسرافيل", "رضوان", "مالك", "رضوان", "عزرائيل", "ميكائيل", "جبريل"];
+            const lowerAngels = ["هاروت", "ماروت", "عظمائيل", "شمسائيل", "سرافيل", "عزازيل", "عزرائيل", "ميكائيل", "جبريل", "إسرافيل"];
+            
+            return {
+                upper: upperAngels[num % upperAngels.length],
+                lower: lowerAngels[num % lowerAngels.length]
+            };
+        }
+
+        // الحصول على اسم الله
+        function getGodName(num) {
+            const names = ["الرحمن", "الرحيم", "الملك", "القدوس", "السلام", "المؤمن", "المهيمن", "العزيز", "الجبار", "المتكبر", "الخالق", "البارئ", "المصور", "الغفار", "القهار", "الوهاب", "الرزاق", "الفتاح", "العليم", "القابض", "الباسط", "الخافض", "الرافع", "المعز", "المذل", "السميع", "البصير", "الحكم", "العدل", "اللطيف", "الخبير", "الحليم", "العظيم", "الغفور", "الشكور", "العلي", "الكبير", "الحفيظ", "المقيت", "الحسيب", "الجليل", "الكريم", "الرقيب", "المجيب", "الواسع", "الحكيم", "الودود", "المجيد", "الباعث", "الشهيد", "الحق", "الوكيل", "القوي", "المتين", "الولي", "الحميد", "المحصي", "المبدئ", "المعيد", "المحيي", "المميت", "الحي", "القيوم", "الواجد", "الماجد", "الواحد", "الأحد", "الصمد", "القادر", "المقتدر", "المقدم", "المؤخر", "الأول", "الآخر", "الظاهر", "الباطن", "الوالي", "المتعالي", "البر", "التواب", "المنتقم", "العفو", "الرؤوف", "مالك الملك", "ذو الجلال والإكرام", "المقسط", "الجامع", "الغني", "المغني", "المانع", "الضار", "النافع", "النور", "الهادي", "البديع", "الباقي", "الوارث", "الرشيد", "الصبور"];
+            
+            return names[num % names.length];
+        }
+    </script>
+</body>
+</html>
